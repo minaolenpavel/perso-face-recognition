@@ -16,17 +16,28 @@ while True:
     # Mirror the frame (optional)
     frame = cv2.flip(frame, 1)
 
-    # Convert the frame from BGR (OpenCV) to RGB (face_recognition expects RGB)
+    # Convert BGR to RGB
     rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
     # Detect faces
     face_locations = face_recognition.face_locations(rgb_frame)
-
     face_encodings = face_recognition.face_encodings(rgb_frame, face_locations)
+
     for face_encoding, (top, right, bottom, left) in zip(face_encodings, face_locations):
+        # Compare faces
         matches = face_recognition.compare_faces([known_encoding], face_encoding)
+        distance = face_recognition.face_distance([known_encoding], face_encoding)[0]
+
+        # Convert distance to confidence %
+        confidence = max(0, min(1, 1 - distance))  # simple 0–1 scale
+        confidence_percent = confidence * 100
+
         if matches[0]:
-            cv2.putText(frame, "Paul", (left, top-10), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0,255,0), 2)
+            label = f"Paul ({confidence_percent:.1f}%)"
+            cv2.putText(frame, label, (left, top - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 0), 2)
+        else:
+            label = f"Unknown ({confidence_percent:.1f}%)"
+            cv2.putText(frame, label, (left, top - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 255), 2)
 
     # Draw rectangles around faces
     for (top, right, bottom, left) in face_locations:
