@@ -2,3 +2,4 @@
 *.png
 paul/
 __pycache__
+*.dat

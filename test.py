@@ -16,9 +16,7 @@ def load_known_encodings():
         encodings.append(face_encs[0])
     return np.mean(encodings, axis=0)
 
-
 # Load my face
-#known_image = face_recognition.load_image_file("test.png")
 known_encoding = load_known_encodings()
 
 # Open the default camera
