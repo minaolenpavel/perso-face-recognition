@@ -4,7 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from PIL import Image
 
-path = "paul/paul_1.png"
+path = "paul/paul_2.png"
 image = face_recognition.load_image_file(path)
 face_landmarks_list = face_recognition.face_landmarks(image)
 

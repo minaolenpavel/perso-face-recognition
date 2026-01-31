@@ -4,7 +4,20 @@ import numpy as np
 import os
 import utils
 import time
+import math
 
+def face_distance_to_conf(face_distance, face_match_threshold=0.6):
+    if face_distance > face_match_threshold:
+        # Distance is high (bad match), scale it between 0% and 50%
+        range_val = (1.0 - face_match_threshold)
+        linear_val = (1.0 - face_distance) / (range_val * 2.0)
+        return max(0, linear_val)
+    else:
+        # Distance is low (good match), use an S-curve to boost confidence
+        range_val = face_match_threshold
+        linear_val = 1.0 - (face_distance / (range_val * 2.0))
+        # This formula curves the result so a distance of 0.3 feels like ~90%
+        return pow((linear_val - 0.5) * 2, 0.2)
 
 def load_known_encodings():
     encodings = []
@@ -46,7 +59,8 @@ while True:
         distance = face_recognition.face_distance([known_encoding], face_encoding)[0]
 
         # Convert distance to confidence %
-        confidence = max(0, min(1, 1 - distance))  # simple 0–1 scale
+        confidence = face_distance_to_conf(distance)
+        #confidence = max(0, min(1, 1 - distance))  # simple 0–1 scale
         confidence_percent = confidence * 100
 
         if matches[0]:
